@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>EMDR Practice Tool</title>
+<style>
+  body {
+    background-color: #111;
+    color: white;
+    font-family: sans-serif;
+    text-align: center;
+    padding: 20px;
+  }
+  canvas {
+    background-color: #222;
+    display: block;
+    margin: 20px auto;
+    border: 2px solid #444;
+  }
+  input, label {
+    margin: 10px;
+  }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 800px;
+    margin: auto;
+  }
+</style>
+</head>
+<body>
+<h1>EMDR Practice Tool</h1>
+
+<div class="controls">
+  <!-- Left: Color picker -->
+  <div>
+    <label>Ball Color:
+      <input type="color" id="ballColor" value="#00ff00">
+    </label>
+  </div>
+
+  <!-- Center: Speed and Cycles -->
+  <div>
+    <label>Speed (px/frame):
+      <input type="range" id="speed" min="1" max="20" value="5">
+    </label>
+    <br>
+    <label>Cycles:
+      <input type="number" id="cycles" value="10" min="1">
+    </label>
+    <br>
+    <button id="start">Start</button>
+  </div>
+
+  <!-- Right: Tactile toggle -->
+  <div>
+    <label>Tactile:
+      <input type="checkbox" id="tactileToggle">
+    </label>
+  </div>
+</div>
+
+<canvas id="emdrCanvas" width="800" height="200"></canvas>
+
+<audio id="beep" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+
+<script>
+const canvas = document.getElementById('emdrCanvas');
+const ctx = canvas.getContext('2d');
+const beep = document.getElementById('beep');
+
+let x = 50;
+let y = canvas.height / 2;
+let direction = 1;
+let speed = 5;
+let cycleCount = 0;
+let maxCycles = 10;
+let running = false;
+let ballColor = "#00ff00"; // default color
+
+function drawBall() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.beginPath();
+  ctx.arc(x, y, 15, 0, Math.PI * 2);
+  ctx.fillStyle = ballColor;
+  ctx.fill();
+}
+
+function update() {
+  if (!running) return;
+
+  speed = parseInt(document.getElementById('speed').value, 10);
+  x += direction * speed;
+
+  if (x <= 15 || x >= canvas.width - 15) {
+    direction *= -1;
+    cycleCount++;
+    if (document.getElementById('tactileToggle').checked) {
+      beep.play();
+    }
+    if (cycleCount >= maxCycles) {
+      running = false;
+      return;
+    }
+  }
+  
+  drawBall();
+  requestAnimationFrame(update);
+}
+
+// Change ball color when picker changes
+document.getElementById('ballColor').addEventListener('input', (e) => {
+  ballColor = e.target.value;
+});
+
+document.getElementById('start').addEventListener('click', () => {
+  x = 50;
+  direction = 1;
+  cycleCount = 0;
+  maxCycles = parseInt(document.getElementById('cycles').value, 10);
+  running = true;
+  update();
+});
+</script>
+</body>
+</html>
